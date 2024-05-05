@@ -14,10 +14,11 @@ func assert1[T any](t T, err error) T {
 }
 
 func main() {
-	metre := units.NewLinear([9]int16{0, 1}, 1.0)
-	kilometre := units.NewLinear([9]int16{0, 1}, 1000.0)
+	var db units.Database
+	db.PutUnit("metre", units.NewLinear([9]int16{0, 1}, 1.0))
+	db.PutUnit("kilometre", units.NewLinear([9]int16{0, 1}, 1000.0))
 
 	valMetres := 1852.0
-	valKm := assert1(units.Convert(metre, kilometre, valMetres))
+	valKm := assert1(db.Convert("metre", "kilometre", valMetres))
 	fmt.Printf("%g m = %g km\n", valMetres, valKm)
 }
