@@ -3,7 +3,14 @@ package main
 import (
 	"aphopkins/units/units"
 	"fmt"
+	"os"
 )
+
+func assert0(err error) {
+	if err != nil {
+		panic(err)
+	}
+}
 
 func assert1[T any](t T, err error) T {
 	if err != nil {
@@ -13,9 +20,15 @@ func assert1[T any](t T, err error) T {
 	}
 }
 
+func dbLoad(db *units.Database, filepath string) {
+	unitfile := assert1(os.Open(filepath))
+	defer unitfile.Close()
+	assert0(db.Load(unitfile))
+}
+
 func main() {
 	var db units.Database
-	db.PutUnit("metre", units.NewLinear([9]int16{0, 1}, 1.0))
+	dbLoad(&db, "unitfile")
 	db.PutUnit("kilometre", units.NewLinear([9]int16{0, 1}, 1000.0))
 
 	valMetres := 1852.0

@@ -1,15 +1,17 @@
 package units
 
+const numDimensions = 9
+
 type SILinearUnit struct {
-	dimension        [9]int16
-	conversionFactor float64
+	dimension [numDimensions]int16
+	factor    float64
 }
 
 func (u SILinearUnit) FromBase(value float64) float64 {
-	return value / u.conversionFactor
+	return value / u.factor
 }
 func (u SILinearUnit) ToBase(value float64) float64 {
-	return value * u.conversionFactor
+	return value * u.factor
 }
 func (u SILinearUnit) Base() EquatableUnit {
 	return SILinearUnit{u.dimension, 1.0}
@@ -23,6 +25,6 @@ func (u SILinearUnit) Equals(other EquatableUnit) bool {
 }
 
 // temporary!
-func NewLinear(dimension [9]int16, conversionFactor float64) SILinearUnit {
-	return SILinearUnit{dimension, conversionFactor}
+func NewLinear(dimension [9]int16, factor float64) SILinearUnit {
+	return SILinearUnit{dimension, factor}
 }

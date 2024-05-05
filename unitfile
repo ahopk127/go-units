@@ -1,0 +1,22 @@
+# base units
+second	base	0
+metre	base	1
+kilogram	base	2
+kelvin	base	3
+ampere	base	4
+mole	base	5
+candela	base	6
+radian	base	7
+bit	base	8
+
+# aliases for base units
+s	alias	second
+m	alias	metre
+meter	alias	metre
+kg	alias	kilogram
+K	alias	kelvin
+A	alias	ampere
+mol	alias	mole
+cd	alias	candela
+rad	alias	radian
+b	alias	bit

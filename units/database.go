@@ -1,11 +1,14 @@
 package units
 
-import "errors"
-
-var (
-	ErrFromNotFound = errors.New("From unit not found")
-	ErrToNotFound = errors.New("To unit not found")
+import (
+	"fmt"
 )
+
+type ErrNotFound string
+
+func (e ErrNotFound) Error() string {
+	return fmt.Sprintf("Unit %q not found in this database.", string(e))
+}
 
 // A database that stores units and retrieves them by name.
 // The zero value is a usable empty database.
@@ -38,17 +41,17 @@ func (db *Database) PutUnit(name string, unit Unit) (Unit, bool) {
 }
 
 // Like [Convert], but gets the units to convert from [Database.GetUnit].
-// Returns [ErrFromNotFound] or [ErrToNotFound] if either name does
+// Returns [ErrNotFound] if either name does
 // not represent a unit in the database.
 func (db *Database) Convert(fromName, toName string, valInFrom float64) (float64, error) {
 	from, ok := db.GetUnit(fromName)
 	if !ok {
-		return 0.0, ErrFromNotFound
+		return 0.0, ErrNotFound(fromName)
 	}
 
 	to, ok := db.GetUnit(toName)
 	if !ok {
-		return 0.0, ErrToNotFound
+		return 0.0, ErrNotFound(toName)
 	}
 
 	return Convert(from, to, valInFrom)
