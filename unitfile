@@ -20,3 +20,8 @@ mol	alias	mole
 cd	alias	candela
 rad	alias	radian
 b	alias	bit
+
+# some linear units
+km     linear 1000 m
+g      linear 1/1000 g
+kph    linear 1/3.6 m/s
