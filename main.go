@@ -29,7 +29,7 @@ func dbLoad(db *units.Database, filepath string) {
 func main() {
 	var db units.Database
 	dbLoad(&db, "unitfile")
-	db.PutUnit("kilometre", units.NewLinear([9]int16{0, 1}, 1000.0))
+	db.PutUnit("kilometre", units.Metre.ScaledBy(units.Kilo))
 
 	valMetres := 1852.0
 	valKm := assert1(db.Convert("metre", "kilometre", valMetres))

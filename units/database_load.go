@@ -70,7 +70,6 @@ func (db *Database) loadLine(line string) error {
 func (db *Database) unitFromArgs(unitType string, args []string) (Unit, error) {
 	switch unitType {
 	case "base":
-		var dimension [numDimensions]int16
 		index, err := strconv.Atoi(args[0])
 		if err != nil {
 			return nil, err
@@ -78,8 +77,7 @@ func (db *Database) unitFromArgs(unitType string, args []string) (Unit, error) {
 		if index >= numDimensions || index < 0 {
 			return nil, ErrInvalidDimension(index)
 		}
-		dimension[index] = 1
-		return SILinearUnit{dimension: dimension, factor: 1.0}, nil
+		return baseUnit(index), nil
 	case "alias":
 		u, ok := db.GetUnit(args[0])
 		if !ok {
