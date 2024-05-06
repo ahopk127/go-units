@@ -1,9 +1,9 @@
 package units
 
-func baseUnit(dimensionNum int) SILinearUnit {
+func baseUnit(dimensionNum int) SILinear {
 	var dimension [numDimensions]int16
 	dimension[dimensionNum] = 1
-	return SILinearUnit{dimension: dimension, factor: 1.0}
+	return SILinear{dimension: dimension, factor: 1.0}
 }
 
 var (
@@ -20,7 +20,7 @@ var (
 
 // Some shorthands for easy unit construction
 var (
-	One     = SILinearUnit{dimension: [numDimensions]int16{}, factor: 1.0}
+	One     = SILinear{dimension: [numDimensions]int16{}, factor: 1.0}
 	Newton  = Product(Kilogram, Metre, Second.ToExponent(-2))
 	Joule   = Product(Newton, Metre)
 	Coulomb = Product(Ampere, Second)
