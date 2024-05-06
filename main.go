@@ -26,11 +26,20 @@ func dbLoad(db *units.Database, filepath string) {
 	assert0(db.Load(unitfile))
 }
 
+func printConvert(db *units.Database, from, to string, value float64) error {
+	valOut, err := db.Convert(from, to, value)
+	if err != nil {
+		return err
+	} else {
+		fmt.Printf("%.12g %s = %.12g %s\n", value, from, valOut, to)
+		return nil
+	}
+}
+
 func main() {
 	var db units.Database
 	dbLoad(&db, "unitfile")
 
-	valMetres := 1852.0
-	valKm := assert1(db.Convert("m", "km", valMetres))
-	fmt.Printf("%g m = %g km\n", valMetres, valKm)
+	assert0(printConvert(&db, "m", "km", 1852))
+	assert0(printConvert(&db, "degC", "degF", 10))
 }

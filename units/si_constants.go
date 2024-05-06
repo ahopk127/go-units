@@ -26,6 +26,8 @@ var (
 	Coulomb = Product(Ampere, Second)
 	Ohm     = Joule.Per(Coulomb).Per(Ampere)
 	Byte    = Bit.ScaledBy(8)
+
+	Celsius = NewSIAffine(Kelvin, 273.15)
 )
 
 // All of the SI prefixes

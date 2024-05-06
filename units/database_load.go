@@ -91,6 +91,18 @@ func (db *Database) unitFromArgs(unitType string, args []string) (Unit, error) {
 			return nil, err
 		}
 		return unit, nil
+	case "affine":
+		base, err := db.getLinear(args[0])
+		if err != nil {
+			return nil, err
+		}
+
+		zero, err := strconv.ParseFloat(args[1], 64)
+		if err != nil {
+			return nil, err
+		}
+
+		return NewSIAffine(base, zero), nil
 	default:
 		return nil, ErrInvalidUnitType(unitType)
 	}
