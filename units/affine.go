@@ -27,3 +27,7 @@ func (u SIAffine) ToBase(value float64) float64 {
 func (u SIAffine) Base() EquatableUnit {
 	return SILinear{u.base.dimension, 1.0}
 }
+
+func (u SIAffine) ScaledBy(scalar float64) SIAffine {
+	return SIAffine{base: u.base.ScaledBy(scalar), zero: u.zero}
+}

@@ -102,6 +102,8 @@ func (db *Database) getUnitOrNumber(name string) (Unit, bool) {
 
 		if linear, ok := unit.(SILinear); ok {
 			return linear.ScaledBy(prefix), true
+		} else if affine, ok := unit.(SIAffine); ok {
+			return affine.ScaledBy(prefix), true
 		}
 	}
 
