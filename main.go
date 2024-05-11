@@ -42,4 +42,10 @@ func main() {
 
 	assert0(printConvert(&db, "m", "km", 1852))
 	assert0(printConvert(&db, "degC", "degF", 10))
+
+	if kiloValue, found := db.GetPrefix("kilo"); found {
+		fmt.Println("kilo is", kiloValue)
+	} else {
+		fmt.Println("kilo not found")
+	}
 }

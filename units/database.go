@@ -3,14 +3,21 @@ package units
 import (
 	"errors"
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
 
-type ErrNotFound string
+type ErrUnitNotFound string
 
-func (e ErrNotFound) Error() string {
+func (e ErrUnitNotFound) Error() string {
 	return fmt.Sprintf("Unit %q not found in this database.", string(e))
+}
+
+type ErrPrefixNotFound string
+
+func (e ErrPrefixNotFound) Error() string {
+	return fmt.Sprintf("Prefix %q not found in this database.", string(e))
 }
 
 type ErrNotLinear string
@@ -29,7 +36,8 @@ const (
 // A database that stores units and retrieves them by name.
 // The zero value is a usable empty database.
 type Database struct {
-	units map[string]Unit
+	units    map[string]Unit
+	prefixes map[string]float64
 }
 
 func (db *Database) GetUnit(name string) (Unit, bool) {
@@ -54,10 +62,6 @@ func (db *Database) GetUnit(name string) (Unit, bool) {
 //   expressions in the form "a/b" or "a^b".
 // The '/' and '^' MUST NOT be surrounded by spaces.
 func (db *Database) ParseLinear(expression string) (SILinear, error) {
-	if db == nil {
-		return SILinear{}, ErrNilDatabase
-	}
-
 	if parts := strings.Fields(expression); len(parts) > 1 {
 		return db.getProduct(parts)
 	}
@@ -88,7 +92,7 @@ func (db *Database) getUnitOrNumber(name string) (Unit, bool) {
 func (db *Database) getLinear(name string) (SILinear, error) {
 	unit, found := db.getUnitOrNumber(name)
 	if !found {
-		return SILinear{}, ErrNotFound(name)
+		return SILinear{}, ErrUnitNotFound(name)
 	}
 
 	unitLinear, isLinear := unit.(SILinear)
@@ -155,18 +159,99 @@ func (db *Database) PutUnit(name string, unit Unit) (Unit, bool) {
 	return oldUnit, ok
 }
 
+func (db *Database) GetPrefix(name string) (float64, bool) {
+	if number, err := strconv.ParseFloat(name, 64); err == nil {
+		return number, true
+	}
+
+	prefix, found := db.prefixes[name]
+	return prefix, found
+}
+
+func (db *Database) PutPrefix(name string, prefix float64) (float64, bool) {
+	if db == nil {
+		panic("Cannot add to a nil database!")
+	} else if db.prefixes == nil {
+		db.prefixes = make(map[string]float64)
+	}
+
+	oldPrefix, ok := db.prefixes[name]
+	db.prefixes[name] = prefix
+	return oldPrefix, ok
+}
+
+func (db *Database) ParsePrefix(expression string) (float64, error) {
+	if parts := strings.Fields(expression); len(parts) > 1 {
+		return db.parsePrefixProduct(parts)
+	}
+
+	if num, denom, found := strings.Cut(expression, fractionSeparator); found {
+		return db.parsePrefixFraction(num, denom)
+	}
+
+	if base, exp, found := strings.Cut(expression, exponentSeparator); found {
+		return db.parseExponent(base, exp)
+	}
+
+	if prefix, ok := db.GetPrefix(expression); ok {
+		return prefix, nil
+	}
+
+	return 0.0, ErrPrefixNotFound(expression)
+}
+
+func (db *Database) parsePrefixProduct(parts []string) (float64, error) {
+	prefix := 1.0
+	for _, part := range parts {
+		partValue, err := db.ParsePrefix(part)
+		if err != nil {
+			return 0.0, err
+		}
+		prefix *= partValue
+	}
+	return prefix, nil
+}
+
+func (db *Database) parsePrefixFraction(num, denom string) (float64, error) {
+	numValue, found := db.GetPrefix(num)
+	if !found {
+		return 0.0, ErrPrefixNotFound(num)
+	}
+
+	denomValue, found := db.GetPrefix(denom)
+	if !found {
+		return 0.0, ErrPrefixNotFound(denom)
+	}
+
+	return numValue / denomValue, nil
+}
+
+func (db *Database) parseExponent(base, exp string) (float64, error) {
+	baseValue, found := db.GetPrefix(base)
+	if !found {
+		return 0.0, ErrPrefixNotFound(base)
+	}
+
+	expValue, err := strconv.ParseFloat(exp, 64)
+	if err != nil {
+		return 0.0, err
+	}
+
+	return math.Pow(baseValue, expValue), nil
+}
+
 // Like [Convert], but gets the units to convert from [Database.GetUnit].
-// Returns [ErrNotFound] if either name does
+// Returns [ErrUnitNotFound] if either name does
 // not represent a unit in the database.
 func (db *Database) Convert(fromName, toName string, valInFrom float64) (float64, error) {
 	from, ok := db.GetUnit(fromName)
 	if !ok {
-		return 0.0, ErrNotFound(fromName)
+		return 0.0, ErrUnitNotFound(fromName)
 	}
 
 	to, ok := db.GetUnit(toName)
 	if !ok {
-		return 0.0, ErrNotFound(toName)
+		return 0.0, ErrUnitNotFound(toName)
 	}
 
 	return Convert(from, to, valInFrom)

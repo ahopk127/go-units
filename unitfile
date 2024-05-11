@@ -30,3 +30,10 @@ kph    linear 1/3.6 m/s
 degC	affine kelvin 273.15
 rankine	linear 1/1.8 kelvin
 degF	affine rankine 459.67
+
+# basic prefixes
+kilo    prefix  1000^1
+mega    prefix  1000^2
+
+milli   prefix  1000^-1
+micro   prefix  1000^-2

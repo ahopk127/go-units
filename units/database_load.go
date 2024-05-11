@@ -59,51 +59,61 @@ func (db *Database) loadLine(line string) error {
 		return ErrInvalidLine(line)
 	}
 
-	unit, err := db.unitFromArgs(words[1], words[2:])
-	if err != nil {
+	if err := db.addFromArgs(words[0], words[1], words[2:]); err != nil {
 		return err
 	}
 
-	db.PutUnit(words[0], unit)
 	return nil
 }
 
-func (db *Database) unitFromArgs(unitType string, args []string) (Unit, error) {
-	switch unitType {
+func (db *Database) addFromArgs(name, lineType string, args []string) error {
+	switch lineType {
 	case "base":
 		index, err := strconv.Atoi(args[0])
 		if err != nil {
-			return nil, err
+			return err
 		}
 		if index >= numDimensions || index < 0 {
-			return nil, ErrInvalidDimension(index)
+			return ErrInvalidDimension(index)
 		}
-		return baseUnit(index), nil
+
+		db.PutUnit(name, baseUnit(index))
 	case "alias":
 		unit, ok := db.GetUnit(args[0])
 		if !ok {
-			return nil, ErrNotFound(args[0])
+			return ErrUnitNotFound(args[0])
 		}
-		return unit, nil
+
+		db.PutUnit(name, unit)
 	case "linear":
-		unit, err := db.ParseLinear(strings.Join(args, " "))
+		unit, err := db.getProduct(args)
 		if err != nil {
-			return nil, err
+			return err
 		}
-		return unit, nil
+
+		db.PutUnit(name, unit)
 	case "affine":
 		base, err := db.getLinear(args[0])
 		if err != nil {
-			return nil, err
+			return err
 		}
 
 		zero, err := strconv.ParseFloat(args[1], 64)
 		if err != nil {
-			return nil, err
+			return err
 		}
 
-		return NewSIAffine(base, zero), nil
+		db.PutUnit(name, NewSIAffine(base, zero))
+	case "prefix":
+		prefix, err := db.parsePrefixProduct(args)
+		if err != nil {
+			return err
+		}
+
+		db.PutPrefix(name, prefix)
 	default:
-		return nil, ErrInvalidUnitType(unitType)
+		return ErrInvalidUnitType(lineType)
 	}
+
+	return nil
 }
