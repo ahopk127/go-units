@@ -42,4 +42,5 @@ func main() {
 
 	assert0(printConvert(&db, "metre", "kilometre", 1852))
 	assert0(printConvert(&db, "degC", "degF", 10))
+	assert0(printConvert(&db, "m/s", "km/hr", 20))
 }

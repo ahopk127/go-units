@@ -33,7 +33,13 @@ degF	affine rankine 459.67
 
 # basic prefixes
 kilo    prefix  1000^1
+k       prefix  kilo
+K       prefix  kilo
 mega    prefix  1000^2
+M       prefix  mega
 
 milli   prefix  1000^-1
+m       prefix  milli
 micro   prefix  1000^-2
+μ       prefix  micro
+u       prefix  micro

@@ -259,17 +259,25 @@ func (db *Database) parseExponent(base, exp string) (float64, error) {
 	return math.Pow(baseValue, expValue), nil
 }
 
-// Like [Convert], but gets the units to convert from [Database.GetUnit].
-// Returns [ErrUnitNotFound] if either name does
-// not represent a unit in the database.
+// Like [Convert], but gets the units to convert from [Database.GetUnit]
+// or [Database.ParseLinear].  Returns [ErrUnitNotFound] if either name
+// does not represent a unit in the database.
 func (db *Database) Convert(fromName, toName string, valInFrom float64) (float64, error) {
-	from, ok := db.GetUnit(fromName)
-	if !ok {
+	var from, to Unit
+
+	if fromRegular, found := db.GetUnit(fromName); found {
+		from = fromRegular
+	} else if fromLinear, err := db.ParseLinear(fromName); err == nil {
+		from = fromLinear
+	} else {
 		return 0.0, ErrUnitNotFound(fromName)
 	}
 
-	to, ok := db.GetUnit(toName)
-	if !ok {
+	if toRegular, found := db.GetUnit(toName); found {
+		to = toRegular
+	} else if toLinear, err := db.ParseLinear(toName); err == nil {
+		to = toLinear
+	} else {
 		return 0.0, ErrUnitNotFound(toName)
 	}
 
