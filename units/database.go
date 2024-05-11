@@ -86,6 +86,25 @@ func (db *Database) getUnitOrNumber(name string) (Unit, bool) {
 		return SILinear{factor: number}, true
 	}
 
+	for i := len(name) - 1; i > 0; i-- {
+		prefixName := name[:i]
+		unitName := name[i:]
+
+		prefix, found := db.GetPrefix(prefixName)
+		if !found {
+			continue
+		}
+
+		unit, found := db.getUnitOrNumber(unitName)
+		if !found {
+			continue
+		}
+
+		if linear, ok := unit.(SILinear); ok {
+			return linear.ScaledBy(prefix), true
+		}
+	}
+
 	return nil, false
 }
 

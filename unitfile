@@ -22,9 +22,9 @@ rad	alias	radian
 b	alias	bit
 
 # some linear units
-km     linear 1000 m
 g      linear 1/1000 kg
-kph    linear 1/3.6 m/s
+min    linear 60 s
+hr     linear 60 min
 
 # temperature units!
 degC	affine kelvin 273.15
