@@ -8,8 +8,6 @@ var (
 	Ampere   = NewBase("A")
 	Mole     = NewBase("mol")
 	Candela  = NewBase("cd")
-	Radian   = NewBase("rad")
-	Bit      = NewBase("b")
 )
 
 // Some shorthands for easy unit construction
@@ -19,7 +17,6 @@ var (
 	Joule   = LinearProduct(Newton, Metre)
 	Coulomb = LinearProduct(Ampere, Second)
 	Ohm     = Joule.Per(Coulomb).Per(Ampere)
-	Byte    = Bit.ScaledBy(8)
 
 	Celsius = NewAffine(Kelvin, 273.15)
 )
