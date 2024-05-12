@@ -8,9 +8,6 @@ import (
 	"strings"
 )
 
-var defaultDimensions = [...]string{
-	"s", "m", "kg", "K", "A", "mol", "cd", "rad", "b"}
-
 type ErrInvalidLine string
 
 func (e ErrInvalidLine) Error() string {
@@ -21,13 +18,6 @@ type ErrInvalidUnitType string
 
 func (e ErrInvalidUnitType) Error() string {
 	return fmt.Sprintf("The unit type %q was not understood.", string(e))
-}
-
-type ErrInvalidDimension int
-
-func (e ErrInvalidDimension) Error() string {
-	return fmt.Sprintf("Invalid base unit number %d (must be 0 to %d)",
-		int(e), len(defaultDimensions)-1)
 }
 
 type DatabaseLoadError struct {
@@ -68,7 +58,7 @@ func (db *Database) loadLine(line string) error {
 	}
 
 	words := strings.Fields(line)
-	if len(words) < 3 {
+	if len(words) < 2 {
 		return ErrInvalidLine(line)
 	}
 
@@ -78,15 +68,7 @@ func (db *Database) loadLine(line string) error {
 func (db *Database) addFromArgs(name, lineType string, args []string) error {
 	switch lineType {
 	case "base":
-		index, err := strconv.Atoi(args[0])
-		if err != nil {
-			return err
-		}
-		if index >= len(defaultDimensions) || index < 0 {
-			return ErrInvalidDimension(index)
-		}
-
-		db.PutUnit(name, NewBase(defaultDimensions[index]))
+		db.PutUnit(name, NewBase(name))
 	case "alias":
 		unit, ok := db.GetUnit(args[0])
 		if !ok {
