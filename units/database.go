@@ -52,14 +52,15 @@ func (db *Database) GetUnit(name string) (Unit, bool) {
 
 // Finds the linear unit with this name.
 // There are also other ways this function gets units:
-// - A valid float string will return the [SILinear] One.ScaledBy(name).
-// - "a/b" returns a.Per(b) as long as both are linear.
-// - "a^b" returns a.ToExponent(b) as long as a is linear and b is an integer.
-// - "a b c ..." returns Product(a, b, c, ...).
-//   All of the arguments must be linear, but they are allowed to be other
-//   expressions in the form "a/b" or "a^b".
+//   - A valid float string will return the [Linear] One.ScaledBy(name).
+//   - "a/b" returns a.Per(b) as long as both are linear.
+//   - "a^b" returns a.ToExponent(b) as long as a is linear and b is an integer.
+//   - "a b c ..." returns Product(a, b, c, ...).
+//     All of the arguments must be linear, but they are allowed to be other
+//     expressions in the form "a/b" or "a^b".
+//
 // The '/' and '^' MUST NOT be surrounded by spaces.
-func (db *Database) ParseLinear(expression string) (SILinear, error) {
+func (db *Database) ParseLinear(expression string) (Linear, error) {
 	if parts := strings.Fields(expression); len(parts) > 1 {
 		return db.getProduct(parts)
 	}
@@ -81,7 +82,7 @@ func (db *Database) getUnitOrNumber(name string) (Unit, bool) {
 	}
 
 	if number, err := strconv.ParseFloat(name, 64); err == nil {
-		return SILinear{factor: number}, true
+		return Linear{size: number}, true
 	}
 
 	for i := len(name) - 1; i > 0; i-- {
@@ -105,69 +106,69 @@ func (db *Database) tryPrefix(prefixName, unitName string) (Unit, bool) {
 	}
 
 	switch scalable := unit.(type) {
-	case SILinear:
+	case Linear:
 		return scalable.ScaledBy(prefix), true
-	case SIAffine:
+	case Affine:
 		return scalable.ScaledBy(prefix), true
 	default:
 		return nil, false
 	}
 }
 
-func (db *Database) getLinear(name string) (SILinear, error) {
+func (db *Database) getLinear(name string) (Linear, error) {
 	unit, found := db.getUnitOrNumber(name)
 	if !found {
-		return SILinear{}, ErrUnitNotFound(name)
+		return Linear{}, ErrUnitNotFound(name)
 	}
 
-	unitLinear, isLinear := unit.(SILinear)
+	unitLinear, isLinear := unit.(Linear)
 	if !isLinear {
-		return SILinear{}, ErrNotLinear(name)
+		return Linear{}, ErrNotLinear(name)
 	}
 
 	return unitLinear, nil
 }
 
-func (db *Database) getExponent(baseName, exponentString string) (SILinear, error) {
+func (db *Database) getExponent(baseName, exponentString string) (Linear, error) {
 	base, err := db.getLinear(baseName)
 	if err != nil {
-		return SILinear{}, err
+		return Linear{}, err
 	}
 
 	exponent, err := strconv.ParseInt(exponentString, 0, 16)
 	if err != nil {
-		return SILinear{}, err
+		return Linear{}, err
 	}
 
 	return base.ToExponent(int16(exponent)), nil
 }
 
-func (db *Database) getFraction(aName, bName string) (SILinear, error) {
+func (db *Database) getFraction(aName, bName string) (Linear, error) {
 	a, err := db.getLinear(aName)
 	if err != nil {
-		return SILinear{}, err
+		return Linear{}, err
 	}
 
 	b, err := db.getLinear(bName)
 	if err != nil {
-		return SILinear{}, err
+		return Linear{}, err
 	}
 
 	return a.Per(b), nil
 }
 
-func (db *Database) getProduct(partStrings []string) (SILinear, error) {
-	var productParts []SILinear = make([]SILinear, len(partStrings))
+func (db *Database) getProduct(partStrings []string) (Linear, error) {
+	var productParts []Linear = make([]Linear, len(partStrings))
 	for i, partString := range partStrings {
 		unit, err := db.ParseLinear(partString)
 		if err != nil {
-			return SILinear{}, err
+			return Linear{}, err
 		}
 
 		productParts[i] = unit
 	}
 
-	return Product(productParts...), nil
+	return LinearProduct(productParts...), nil
 }
 
 // Adds this unit to the database,

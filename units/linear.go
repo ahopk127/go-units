@@ -1,95 +1,64 @@
 package units
 
 import (
-	"math"
 	"fmt"
-	"strings"
+	"math"
 )
 
-const numDimensions = 9
-
-// The names of the base units that a [SILinear] is made of.
-var SILinearDimensionNames = []string{
-	"s", "m", "kg", "K", "A", "mol", "cd", "rad", "b",
-}
-
-type SILinear struct {
-	dimension [numDimensions]int16
-	factor    float64
+type Linear struct {
+	base Base
+	size float64
 }
 
 // [Product] multiplies all of the provided units and returns the result.
 // If no units are provided, it returns the identity, [One].
-func Product(units ...SILinear) SILinear {
-	product := One
-	for _, unit := range units {
-		for d := range numDimensions {
-			product.dimension[d] += unit.dimension[d]
-		}
-		product.factor *= unit.factor
+func LinearProduct(units ...Linear) Linear {
+	productSize := 1.0
+	bases := make([]Base, len(units))
+	for i, unit := range units {
+		productSize *= unit.size
+		bases[i] = unit.base
 	}
-	return product
+	return Linear{base: BaseProduct(bases...), size: productSize}
 }
 
-func (u SILinear) FromBase(value float64) float64 {
-	return value / u.factor
+func (u Linear) FromBase(value float64) float64 {
+	return value / u.size
 }
-func (u SILinear) ToBase(value float64) float64 {
-	return value * u.factor
+func (u Linear) ToBase(value float64) float64 {
+	return value * u.size
 }
-func (u SILinear) Base() EquatableUnit {
-	return SILinear{u.dimension, 1.0}
+func (u Linear) Base() Base {
+	return u.base
 }
-func (u SILinear) Equals(other EquatableUnit) bool {
-	if linearOther, ok := other.(SILinear); ok {
-		return u == linearOther
-	} else {
-		return false
-	}
+func (u Linear) Equals(other Linear) bool {
+	return u.base.Equals(other.base) && u.size == other.size
 }
 
 // Multiplies u by the provided scalar, and returns the result.
-func (u SILinear) ScaledBy(scalar float64) SILinear {
-	return SILinear{dimension: u.dimension, factor: u.factor * scalar}
+func (u Linear) ScaledBy(scalar float64) Linear {
+	return Linear{base: u.base, size: u.size * scalar}
 }
 
 // Raises u to the provided exponent, and returns the result.
-func (u SILinear) ToExponent(exponent int16) SILinear {
-	var newDimension [numDimensions]int16
-	for d := range numDimensions {
-		newDimension[d] = u.dimension[d] * exponent
-	}
-
-	return SILinear{
-		dimension: newDimension, factor: math.Pow(u.factor, float64(exponent)),
+func (u Linear) ToExponent(exponent int16) Linear {
+	return Linear{
+		base: u.base.ToExponent(exponent),
+		size: math.Pow(u.size, float64(exponent)),
 	}
 }
 
 // Divides u by dividend, and returns the result.
-func (u SILinear) Per(dividend SILinear) SILinear {
-	var newDimension [numDimensions]int16
-	for d := range numDimensions {
-		newDimension[d] = u.dimension[d] - dividend.dimension[d]
-	}
-
-	return SILinear{
-		dimension: newDimension, factor: u.factor / dividend.factor,
+func (u Linear) Per(dividend Linear) Linear {
+	return Linear{
+		base: u.base.Per(dividend.base), size: u.size / dividend.size,
 	}
 }
 
-func (u SILinear) String() string {
-	var exponentStrings []string
-	for dimension, exponent := range u.dimension {
-		if exponent != 0 {
-			exponentString := fmt.Sprintf("%s^%d",
-				SILinearDimensionNames[dimension], exponent)
-			exponentStrings = append(exponentStrings, exponentString)
-		}
+func (u Linear) String() string {
+	if u.size == 1.0 {
+		return u.base.String()
+	} else {
+		return fmt.Sprintf("%g %s", u.size, u.base)
 	}
-
-	combinedString := strings.Join(exponentStrings, " ")
-	if u.factor != 1 {
-		combinedString = fmt.Sprintf("%g %s", u.factor, combinedString)
-	}
-	return combinedString
 }

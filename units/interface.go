@@ -5,16 +5,11 @@ import "fmt"
 type Unit interface {
 	FromBase(value float64) float64
 	ToBase(value float64) float64
-	Base() EquatableUnit
-}
-
-type EquatableUnit interface {
-	Unit
-	Equals(other EquatableUnit) bool
+	Base() Base
 }
 
 type ErrIncompatibleBases struct {
-	FromBase, ToBase EquatableUnit
+	FromBase, ToBase Base
 }
 
 func (e ErrIncompatibleBases) Error() string {
