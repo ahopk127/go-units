@@ -7,12 +7,6 @@ import (
 	"strconv"
 )
 
-func assert0(err error) {
-	if err != nil {
-		panic(err)
-	}
-}
-
 func assert1[T any](t T, err error) T {
 	if err != nil {
 		panic(err)
@@ -21,10 +15,10 @@ func assert1[T any](t T, err error) T {
 	}
 }
 
-func dbLoad(db *units.Database, filepath string) {
+func dbLoad(db *units.Database, filepath string) error {
 	unitfile := assert1(os.Open(filepath))
 	defer unitfile.Close()
-	assert0(db.Load(unitfile))
+	return db.Load(unitfile)
 }
 
 func printConvert(db *units.Database, from, to string, value float64) error {
@@ -51,6 +45,7 @@ func getConvertArgs() (fromName, toName string, value float64, err error) {
 	} else {
 		fmt.Print("Enter unit to convert from: ")
 		if _, err := fmt.Scanln(&fromName); err != nil {
+			fmt.Println(fromName)
 			return "", "", 0.0, fmt.Errorf("Error reading from name: %w", err)
 		}
 		fmt.Print("Enter unit to convert to: ")
@@ -68,7 +63,10 @@ func getConvertArgs() (fromName, toName string, value float64, err error) {
 
 func main() {
 	var db units.Database
-	dbLoad(&db, "unitfile")
+	if err := dbLoad(&db, "unitfile"); err != nil {
+		fmt.Println("Error loading database:", err)
+		return
+	}
 
 	fromName, toName, value, err := getConvertArgs()
 	if err != nil {
@@ -76,5 +74,8 @@ func main() {
 		return
 	}
 
-	printConvert(&db, fromName, toName, value)
+	if err := printConvert(&db, fromName, toName, value); err != nil {
+		fmt.Println("Error converting:", err)
+		return
+	}
 }
