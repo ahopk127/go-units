@@ -28,10 +28,22 @@ func (e ErrInvalidDimension) Error() string {
 		int(e), numDimensions-1)
 }
 
+type DatabaseLoadError struct {
+	LineNum int
+	Line string
+	Err error
+}
+
+func (e DatabaseLoadError) Error() string {
+	return fmt.Sprintf("Error parsing line %d (%q): %s",
+		e.LineNum, e.Line, e.Err)
+}
+
 // Loads units from a [io.Reader] into this database.
 func (db *Database) Load(r io.Reader) error {
-	for br := bufio.NewReader(r); true; {
+	for br, lineNum := bufio.NewReader(r), 0; true; lineNum++ {
 		line, err := br.ReadString('\n')
+		line = strings.TrimSpace(line)
 		if errors.Is(err, io.EOF) {
 			db.loadLine(line)
 			break
@@ -39,7 +51,9 @@ func (db *Database) Load(r io.Reader) error {
 			return err
 		}
 
-		db.loadLine(line)
+		if err := db.loadLine(line); err != nil {
+			return DatabaseLoadError{lineNum, line, err}
+		}
 	}
 	return nil
 }
