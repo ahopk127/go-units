@@ -43,3 +43,21 @@ m       prefix  milli
 micro   prefix  1000^-2
 μ       prefix  micro
 u       prefix  micro
+
+# angle-related units
+tau     linear  6.283185307179586
+τ       alias   tau
+pi      linear  0.5 tau
+π       alias   pi
+
+turn    linear  tau radian
+degree  linear  1/360 turn
+deg     alias   degree
+arcminute       linear  1/60 degree
+arcmin  alias   arcminute
+arcsecond       linear  1/60 arcminute
+arcsec  alias   arcsecond
+gradian linear  1/400 turn
+
+darian  linear  turn/pi
+dar     alias   darian
