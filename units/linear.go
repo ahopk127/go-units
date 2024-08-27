@@ -10,8 +10,8 @@ type Linear struct {
 	size float64
 }
 
-// [Product] multiplies all of the provided units and returns the result.
-// If no units are provided, it returns the identity, [One].
+// LinearSeqProduct returns the product of all of the provided units,
+// or [One] if none are provided.
 func LinearProduct(units ...Linear) Linear {
 	productSize := 1.0
 	bases := make([]Base, len(units))
@@ -45,6 +45,14 @@ func (u Linear) ToExponent(exponent int16) Linear {
 	return Linear{
 		base: u.base.ToExponent(exponent),
 		size: math.Pow(u.size, float64(exponent)),
+	}
+}
+
+// Returns the product of u and multiplicand.
+func (u Linear) Times(multiplicand Linear) Linear {
+	return Linear{
+		base: u.base.Times(multiplicand.base),
+		size: u.size * multiplicand.size,
 	}
 }
 

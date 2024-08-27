@@ -26,6 +26,8 @@ func ExponentsToBase(factorExponents map[string]int16) Base {
 	return Base{maps.Clone(factorExponents)}
 }
 
+// BaseProduct returns the product of all of the provided bases,
+// or the empty base if none are provided.
 func BaseProduct(bases ...Base) Base {
 	productExponents := make(map[string]int16)
 	for _, base := range bases {
@@ -59,6 +61,15 @@ func (b Base) Per(dividend Base) Base {
 	newExponents := maps.Clone(b.factorExponents)
 	for factor, exponent := range dividend.factorExponents {
 		newExponents[factor] -= exponent
+	}
+	return Base{newExponents}
+}
+
+// Returns the product of b and multiplicand.
+func (b Base) Times(multiplicand Base) Base {
+	newExponents := maps.Clone(b.factorExponents)
+	for factor, exponent := range multiplicand.factorExponents {
+		newExponents[factor] += exponent
 	}
 	return Base{newExponents}
 }
