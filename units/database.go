@@ -45,11 +45,7 @@ func (db *Database) GetUnit(name string) (Unit, bool) {
 		return nil, false
 	}
 
-	if unit, found := db.getUnitOrNumber(name); found {
-		return unit, true
-	}
-
-	return nil, false
+	return db.getUnitOrNumber(name)
 }
 
 // Finds the linear unit with this name.
