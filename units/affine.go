@@ -14,6 +14,10 @@ type Affine struct {
 //
 //	Celsius := NewAffine(Kelvin, 273.15)     // 0 °C = 273.15 K
 //	Fahrenheit := NewAffine(Rankine, 459.67) // 0 °F = 459.67 R
+//
+// For all affine units u,
+//
+//  u == NewAffine(u.LinearBase(), u.Zero())
 func NewAffine(base Linear, zero float64) Affine {
 	return Affine{base: base, zero: zero}
 }
@@ -33,4 +37,13 @@ func (u Affine) Equals(v Affine) bool {
 }
 func (u Affine) ScaledBy(scalar float64) Affine {
 	return Affine{base: u.base.ScaledBy(scalar), zero: u.zero}
+}
+
+// LinearBase returns a [Linear] with the same size and base as this unit.
+func (u Affine) LinearBase() Linear {
+	return u.base
+}
+// Zero returns the value of zero of this unit in its [Affine.LinearBase].
+func (u Affine) Zero() float64 {
+	return u.zero
 }

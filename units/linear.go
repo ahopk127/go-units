@@ -55,6 +55,13 @@ func (u Linear) Per(dividend Linear) Linear {
 	}
 }
 
+// Size returns the size of u in terms of its base unit.
+// For example, Kilometre.Size() returns 1000, assuming the base is metre.
+// Every linear unit is equal to its base scaled by its size.
+func (u Linear) Size() float64 {
+	return u.size
+}
+
 func (u Linear) String() string {
 	if u.size == 1.0 {
 		return u.base.String()

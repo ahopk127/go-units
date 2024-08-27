@@ -2,6 +2,7 @@ package units
 
 import (
 	"fmt"
+	"iter"
 	"maps"
 	"strings"
 )
@@ -19,6 +20,12 @@ func NewBase(name string) Linear {
 	return Linear{base: Base{exponents}, size: 1.0}
 }
 
+// Generates a [Base] from a map mapping factors to exponents,
+// as in [Base.FactorExponents].
+func ExponentsToBase(factorExponents map[string]int16) Base {
+	return Base{maps.Clone(factorExponents)}
+}
+
 func BaseProduct(bases ...Base) Base {
 	productExponents := make(map[string]int16)
 	for _, base := range bases {
@@ -31,6 +38,11 @@ func BaseProduct(bases ...Base) Base {
 
 func (b Base) Equals(other Base) bool {
 	return maps.Equal(b.factorExponents, other.factorExponents)
+}
+
+// AsLinear returns the [Linear] equivalent to b.
+func (b Base) AsLinear() Linear {
+	return Linear{base: b, size: 1.0}
 }
 
 // Raises b to the provided exponent, and returns the result.
@@ -61,4 +73,25 @@ func (b Base) String() string {
 	}
 
 	return strings.Join(exponentStrings, " ")
+}
+
+// FactorExponents returns a sequence of pairs,
+// where each pair is a factor (e.g. metre) and an exponent.
+// Only factors with nonzero exponents are included.
+// Exponentiating each factor to its exponent then multiplying the results
+// yields this unit.
+func (b Base) FactorExponents() iter.Seq2[string, int16] {
+	return func(yield func(string, int16) bool) {
+		for factor, exponent := range b.factorExponents {
+			if exponent != 0 && !yield(factor, exponent) {
+				return
+			}
+		}
+	}
+}
+
+// Exponent returns the exponent for the provided factor.
+// If the argument is not present in the map, zero will be returned.
+func (b Base) Exponent(factor string) int16 {
+	return b.factorExponents[factor]
 }
