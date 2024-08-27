@@ -3,7 +3,9 @@ package units
 import (
 	"errors"
 	"fmt"
+	"iter"
 	"math"
+	"maps"
 	"strconv"
 	"strings"
 )
@@ -255,6 +257,20 @@ func (db *Database) parseExponent(base, exp string) (float64, error) {
 	}
 
 	return math.Pow(baseValue, expValue), nil
+}
+
+// PrefixlessUnits returns an iterator that iterates over the non-prefixed
+// forms of this database's units, and their names.
+// Because of prefix repetition, an iterator that included prefixed forms
+// would be infinite, and it could be derived from this iterator and
+// [Database.Prefixes], therefore it is not implemented here.
+func (db *Database) PrefixlessUnits() iter.Seq2[string, Unit] {
+	return maps.All(db.units)
+}
+
+// Prefixes returns an iterator over the prefixes in this database.
+func (db *Database) Prefixes() iter.Seq2[string, float64] {
+	return maps.All(db.prefixes)
 }
 
 // Like [Convert], but gets the units to convert from [Database.GetUnit]
