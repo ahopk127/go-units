@@ -39,6 +39,10 @@ func (e DatabaseLoadError) Error() string {
 		e.LineNum, e.Line, e.Err)
 }
 
+func (e DatabaseLoadError) Unwrap() error {
+	return e.Err
+}
+
 // Loads units from a [io.Reader] into this database.
 func (db *Database) Load(r io.Reader) error {
 	for br, lineNum := bufio.NewReader(r), 0; true; lineNum++ {
