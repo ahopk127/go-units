@@ -85,27 +85,33 @@ func (db *Database) getUnitOrNumber(name string) (Unit, bool) {
 	}
 
 	for i := len(name) - 1; i > 0; i-- {
-		prefixName := name[:i]
-		unitName := name[i:]
-
-		prefix, found := db.GetPrefix(prefixName)
-		if !found {
-			continue
-		}
-
-		unit, found := db.getUnitOrNumber(unitName)
-		if !found {
-			continue
-		}
-
-		if linear, ok := unit.(SILinear); ok {
-			return linear.ScaledBy(prefix), true
-		} else if affine, ok := unit.(SIAffine); ok {
-			return affine.ScaledBy(prefix), true
+		if unit, found := db.tryPrefix(name[:i], name[i:]); found {
+			return unit, true
 		}
 	}
 
 	return nil, false
+}
+
+func (db *Database) tryPrefix(prefixName, unitName string) (Unit, bool) {
+	prefix, found := db.GetPrefix(prefixName)
+	if !found {
+		return nil, false
+	}
+
+	unit, found := db.getUnitOrNumber(unitName)
+	if !found {
+		return nil, false
+	}
+
+	switch scalable := unit.(type) {
+	case SILinear:
+		return scalable.ScaledBy(prefix), true
+	case SIAffine:
+		return scalable.ScaledBy(prefix), true
+	default:
+		return nil, false
+	}
 }
 
 func (db *Database) getLinear(name string) (SILinear, error) {
