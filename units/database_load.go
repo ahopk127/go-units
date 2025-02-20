@@ -2,7 +2,6 @@ package units
 
 import (
 	"bufio"
-	"errors"
 	"fmt"
 	"io"
 	"strconv"
@@ -45,21 +44,14 @@ func (e DatabaseLoadError) Unwrap() error {
 
 // Loads units from a [io.Reader] into this database.
 func (db *Database) Load(r io.Reader) error {
-	for br, lineNum := bufio.NewReader(r), 0; true; lineNum++ {
-		line, err := br.ReadString('\n')
-		line = strings.TrimSpace(line)
-		if errors.Is(err, io.EOF) {
-			db.loadLine(line)
-			break
-		} else if err != nil {
-			return err
-		}
-
+	var rScanner = bufio.NewScanner(r)
+	for lineNum := 0; rScanner.Scan(); lineNum++ {
+		var line = rScanner.Text()
 		if err := db.loadLine(line); err != nil {
 			return DatabaseLoadError{lineNum, line, err}
 		}
 	}
-	return nil
+	return rScanner.Err()
 }
 
 func (db *Database) loadLine(line string) error {
@@ -77,11 +69,7 @@ func (db *Database) loadLine(line string) error {
 		return ErrInvalidLine(line)
 	}
 
-	if err := db.addFromArgs(words[0], words[1], words[2:]); err != nil {
-		return err
-	}
-
-	return nil
+	return db.addFromArgs(words[0], words[1], words[2:])
 }
 
 func (db *Database) addFromArgs(name, lineType string, args []string) error {
