@@ -3,22 +3,18 @@ package main
 import (
 	"aphopkins/units/units"
 	"fmt"
+	"io"
 	"os"
 	"strconv"
 )
 
-func assert1[T any](t T, err error) T {
+func withFile(filepath string, load func(r io.Reader) error) error {
+	var file, err = os.Open(filepath)
 	if err != nil {
-		panic(err)
-	} else {
-		return t
+		return err
 	}
-}
-
-func dbLoad(db *units.Database, filepath string) error {
-	unitfile := assert1(os.Open(filepath))
-	defer unitfile.Close()
-	return db.Load(unitfile)
+	defer file.Close()
+	return load(file)
 }
 
 func printConvert(db *units.Database, from, to string, value float64) error {
@@ -63,7 +59,7 @@ func getConvertArgs() (fromName, toName string, value float64, err error) {
 
 func main() {
 	var db units.Database
-	if err := dbLoad(&db, "unitfile"); err != nil {
+	if err := withFile("unitfile", db.Load); err != nil {
 		fmt.Println("Error loading database:", err)
 		return
 	}
